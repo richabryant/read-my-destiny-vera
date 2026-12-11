@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo/icon.svg" type="image/svg+xml">
+<title>Read My Destiny with Vera</title>
+<meta name="claude:search" content="A sales page for a personal destiny matrix reading. The visitor enters a birth date and picks the part of life that weighs on them, then watches Vera read their karmic tail while the page draws their matrix as gold tiles on a navy panel. An offer button and a held-until-midnight bar appear partway through. White page with navy bands and gold accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, private sitting with an older reader; clear and dignified, easy to read at 60.
+   IDEA: a formal reading card: white paper, a navy border band, gold for what matters.
+   PICTURE: the visitor's own matrix, gold tiles on a navy panel beside Vera's call; it lights up as she speaks.
+   COLOUR and TYPE: white ground, crimson (Crimson Glory #550016) for bands and panels, gold for numbers, highlights and the one button; text only in black, white or gold. Cinzel 600 for titles, Plus Jakarta Sans for everything read and for the matrix numbers (600, tabular).
+   LAYOUT: a navy header band, then one calm column; then the call: video large, the navy matrix panel beside it (under it on a phone), the offer under the call, a navy bar at the bottom once the offer is named. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--soft:#3d3d3d;--navy:#550016;--navy2:#6e001f;--navyl:#972b43;--gold:#F5BF03;--goldd:#c99a00;--goldl:#F5BF03;--rule:#d9dde6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.01em}
+.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,30px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+
+/* intake */
+.band{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+.band .in{max-width:620px;margin:0 auto;padding:clamp(28px,6vw,64px) 20px clamp(26px,5vw,44px)}
+.band h1{color:#fff}.band .lede{color:#fff;opacity:.92}
+.intake{max-width:620px;margin:0 auto;padding:8px 20px 48px}
+.vera{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.vera img{width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:34% 22%;border:3px solid var(--gold)}
+.vera b{display:block;font-size:20px;color:var(--goldl)}.vera span{color:#fff;font-size:16px}
+.lede{font-size:19px}
+form{display:grid;gap:22px;margin-top:26px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,label.l{font-weight:700;font-size:18px;margin-bottom:6px;padding:0;color:var(--ink)}
+.dob{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px}
+select,input[type=text],input[type=email],textarea{width:100%;min-height:54px;padding:12px 14px;background:#fff;color:var(--ink);border:1.5px solid #b9c1d3;border-radius:10px;font-size:18px}
+select:focus,input:focus,textarea:focus{border-color:var(--navy)}
+.areas{display:grid;gap:8px}
+.areas label{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 16px;border:1.5px solid #b9c1d3;border-radius:10px;background:#fff;cursor:pointer}
+.areas input{width:22px;height:22px;accent-color:var(--navy);margin:0}
+.areas label:has(input:checked){border-color:var(--navy);box-shadow:inset 4px 0 0 var(--gold)}
+.err{color:#a3241a;font-size:16px;min-height:1px}
+.go{appearance:none;border:0;cursor:pointer;background:var(--gold);color:var(--ink);font-weight:700;font-size:20px;min-height:58px;padding:14px 28px;border-radius:12px;box-shadow:0 2px 0 var(--goldd)}
+.go:hover{background:var(--goldl)}
+.small{color:var(--soft);font-size:15px}
+
+/* call */
+.top{background:#fff;border-bottom:4px solid var(--gold);padding:10px max(3vw,14px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rf{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:var(--soft);text-align:right}
+.rf img{order:2;width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.rf b{color:var(--navy)}
+.call{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 140px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);grid-template-areas:"v s" "o s";grid-template-rows:auto 1fr;gap:0 22px;align-items:start}.stage>div:first-child{grid-area:v}.screen{grid-area:s}.offer{grid-area:o}
+.frame{position:relative;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--navy);box-shadow:0 18px 40px #55001633}
+.frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.frame .ctl,.frame .veil{z-index:5}
+.frame #vid2{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.frame video{opacity:1}.frame video.off{opacity:0}
+.frame.tall video{aspect-ratio:9/16;max-height:72vh;margin:0 auto}
+.cap{min-height:3.4em;margin:12px 4px 0;font-size:clamp(18px,2.1vw,22px);line-height:1.4;text-align:center;text-wrap:balance;color:var(--ink)}
+.under{margin:10px auto 0;width:fit-content;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(22px,2.6vw,28px);color:var(--ink);box-shadow:inset 0 -.38em 0 var(--gold);padding:0 6px}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:#55001699;border:0;width:100%;cursor:pointer;color:#fff;font-size:20px}
+.veil span{background:var(--gold);color:var(--ink);font-weight:700;padding:14px 24px;border-radius:12px}
+.ctl{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.ctl button{appearance:none;border:0;background:#550016cc;color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 12px;cursor:pointer;font-size:15px}
+.ctl button[aria-pressed=false]{opacity:.55}
+.screen{background:var(--navy);color:#fff;border-radius:14px;padding:16px 16px 18px;border-top:4px solid var(--gold)}
+.screen h2{font-size:22px;margin:0 0 4px;color:var(--goldl)}
+.screen .who{color:#fff;opacity:.85;font-size:15px;margin-bottom:6px}
+.mx{position:relative;aspect-ratio:1;width:100%;max-width:460px;margin:0 auto}
+.mx svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.touch{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;cursor:pointer;touch-action:none}
+.notes{display:grid;gap:10px;margin-top:8px}
+.note{border-left:3px solid var(--gold);padding:4px 0 4px 12px;font-size:17px;animation:in .6s ease both}
+.note b{font-weight:700;color:var(--goldl);font-size:18px}
+.note.quote{border:1px solid var(--gold);background:var(--navy2);border-radius:10px;padding:14px 16px;font-style:italic;font-size:20px;line-height:1.5}
+.note.lamp{border-left-width:5px}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--goldl);font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* offer */
+.offer{margin:22px 0 0;background:#fff;border:2px solid var(--navy);border-top:6px solid var(--navy);border-radius:16px;padding:clamp(20px,4vw,34px);animation:in .8s ease both}
+.offer ul{margin:4px 0 20px;padding-left:22px}.offer li{margin:6px 0}.offer li::marker{color:var(--gold)}
+.price{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:30px;color:var(--ink);margin:0 0 14px;width:fit-content;box-shadow:inset 0 -.32em 0 var(--gold)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--navy);color:#fff;border-top:3px solid var(--gold);padding:12px max(3vw,14px) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;animation:up .5s ease both}
+.bar .go{min-height:50px;font-size:18px;padding:10px 22px}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+
+/* yes */
+.yes{position:fixed;inset:0;z-index:9;background:#550016d9;display:grid;place-items:center;padding:16px;overflow:auto}
+.yesbox{width:min(620px,100%);background:#fff;border-top:6px solid var(--gold);border-radius:16px;padding:clamp(20px,4vw,34px);max-height:calc(100vh - 32px);overflow:auto}
+.yesbox textarea{min-height:130px;resize:vertical;line-height:1.5}
+.yesbox .note{background:var(--navy);color:#fff;border-radius:10px;padding:12px 14px}
+.x{float:right;appearance:none;border:0;background:none;color:var(--ink);font-size:28px;width:44px;height:44px;cursor:pointer;margin:-10px -10px 0 0}
+.end{text-align:center;margin-top:18px}
+footer{max-width:760px;margin:40px auto 0;padding:0 20px 30px;color:var(--soft);font-size:14px;text-align:center}
+
+
+
+/* landing */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);background:#fff;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:12px;font:600 20px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--navy)}
+.navgo{min-height:44px;font-size:16px;padding:9px 18px;text-decoration:none}
+.hero{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+.heroin{max-width:1180px;margin:0 auto;padding:clamp(30px,5vw,64px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{color:#fff;font-size:clamp(34px,5.2vw,58px);line-height:1.08}
+.hero h1 .g{display:block;color:var(--gold)}
+.hero .lede{color:#fff;opacity:.92;max-width:34em}
+.hero .vera{margin:22px 0 0}
+.hero .vera b{color:var(--gold)}
+.card{background:#fff;color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,28px);box-shadow:0 20px 50px #1a000755;margin:0;gap:16px;border-top:5px solid var(--gold)}
+.card h2{font-size:22px;color:var(--ink);margin:0}
+.card fieldset{margin:0;padding:0;border:0}
+.card legend,.card .l{display:block;font-weight:600;font-size:16px;margin:0 0 6px;padding:0}
+.card .opt{font-weight:400;color:var(--soft)}
+.card .dob{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:10px}
+.card select,.card input{width:100%;min-height:50px;box-sizing:border-box}
+.card .go{width:100%;margin-top:4px}
+.card .small{margin:0;text-align:center}
+.go{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.land{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.lsec{padding:clamp(34px,5vw,64px) 0;border-bottom:1px solid var(--rule)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.sample{background:#fbf8f1;border:1.5px solid var(--rule);border-radius:16px;padding:18px;text-align:center}
+.sample svg{width:100%;max-width:460px;aspect-ratio:1}
+.sample .small{color:var(--soft);margin:6px 0 0}
+.free{display:grid;gap:10px}
+.free h2{margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border:1.5px solid var(--rule);border-radius:12px;padding:12px 16px}
+.row b{font-size:17px}.row span{grid-column:1;color:var(--soft);font-size:15px}
+.row i{grid-row:1/3;grid-column:2}
+.row.open{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--gold)}
+.row.lockd b,.row.lockd span{filter:none}
+.row.lockd{background:#f6f7fb}
+.free .go{margin-top:8px;justify-self:start}
+.book img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px #55001622}
+.ticks{padding:0;list-style:none;display:grid;gap:10px;margin:14px 0 16px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.45em;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 4px #fff,0 0 0 2px var(--gold)}
+@media(max-width:860px){.heroin,.split{grid-template-columns:1fr}.rev .book{order:2}}
+@media(max-width:600px){.nav .navgo{display:none}.brand{font-size:16px;gap:8px;letter-spacing:.03em}.brand svg{width:32px;height:32px}}
+.mocknote{clear:both;background:#fbf3d6;border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;margin:0 0 16px;color:var(--ink)}
+
+/* loading screen after "Calculate my matrix", and a small spinner if the video stalls */
+.load{position:fixed;inset:0;z-index:60;background:var(--navy);color:#fff;display:grid;place-items:center;transition:opacity .45s ease}
+.load.fade{opacity:0;pointer-events:none}
+.lbox{display:grid;justify-items:center;gap:26px;padding:24px;text-align:center}
+.spin{animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:18px}
+.steps li{opacity:.35;transition:opacity .4s;display:flex;align-items:center;gap:10px}
+.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);flex:none}
+.steps li.on{opacity:1}
+.steps li.done{opacity:.85}
+.steps li.done::before{background:var(--gold)}
+.buf{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:4px solid #ffffff55;border-top-color:var(--gold);animation:spin 1s linear infinite;z-index:4;pointer-events:none}
+/* sections after the offer */
+.more{max-width:980px;margin:10px auto 0}
+.sec{padding:34px 0;border-top:1px solid var(--rule)}
+.sec h2{color:var(--ink)}
+.sub{color:var(--soft)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.lock{position:relative;background:var(--navy);color:#fff;border-radius:14px;padding:18px;overflow:hidden;min-height:190px}
+.lock h3{margin:0 0 8px;font:600 18px Cinzel,Georgia,serif;color:var(--gold)}
+.lock .t{filter:blur(5px);user-select:none;font-size:16px;line-height:1.55;opacity:.9}
+.lock .k{position:absolute;left:18px;right:18px;bottom:16px;background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.lock .k svg{flex:none}
+.pains,.inside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;margin-top:16px}
+.pains div,.inside div{border-left:4px solid var(--gold);padding:2px 0 2px 14px}
+.pains b,.inside b{font-size:18px}
+.pains p,.inside p{margin:4px 0 0;color:var(--soft)}
+.bridge{margin-top:20px;font-weight:600}
+.buy{text-align:center}.buy .price{margin:8px auto 14px}
+.guar{color:var(--soft)}
+.faq{display:grid;gap:10px;margin-top:12px}
+.faq details{border:1.5px solid var(--rule);border-radius:10px;padding:0 16px}
+.faq summary{cursor:pointer;min-height:54px;display:flex;align-items:center;font-weight:600;list-style:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--navy)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details[open]{border-color:var(--navy)}
+.faq p{margin:0 0 14px;color:var(--soft)}
+@media(max-width:600px){.pains,.inside{grid-template-columns:1fr}}
+@media(max-width:900px){.stage{grid-template-columns:1fr;grid-template-areas:"v" "s" "o";row-gap:16px}.mx{max-width:380px}.call{padding-top:10px}}
+@media(max-width:600px){body{font-size:17px}.dob{grid-template-columns:1fr 1fr}.dob select:first-child{grid-column:1/-1}.bar{gap:10px}.bar .msg{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="intakeWrap">
+<nav class="nav"><div class="brand"><svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#550016"/><g fill="none" stroke="#F5BF03" stroke-width="3.00"><circle cx="100" cy="100" r="86.00"/><circle cx="100" cy="100" r="80.00"/><line x1="179.45" y1="132.91" x2="188.69" y2="136.74"/><line x1="132.91" y1="179.45" x2="136.74" y2="188.69"/><line x1="67.09" y1="179.45" x2="63.26" y2="188.69"/><line x1="20.55" y1="132.91" x2="11.31" y2="136.74"/><line x1="20.55" y1="67.09" x2="11.31" y2="63.26"/><line x1="67.09" y1="20.55" x2="63.26" y2="11.31"/><line x1="132.91" y1="20.55" x2="136.74" y2="11.31"/><line x1="179.45" y1="67.09" x2="188.69" y2="63.26"/><g stroke-width="4.50" stroke-linejoin="round"><path d="M100.00 38.00L162.00 100.00L100.00 162.00L38.00 100.00Z"/><path d="M143.84 56.16L143.84 143.84L56.16 143.84L56.16 56.16Z"/></g></g><circle cx="100.00" cy="38.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="162.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="100.00" cy="162.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="38.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="100" cy="100" r="13.00" fill="#F5BF03"/></svg><span>Read My Destiny</span></div><a class="go navgo" href="#f">Get my reading</a></nav>
+<header class="hero"><div class="heroin">
+  <div class="htext">
+    <h1>Unlock your <span class="g">destiny matrix</span></h1>
+    <p class="lede">Discover your karmic tail, your money line and your love line, drawn from your birth date through the 22 Arcana of the destiny matrix.</p>
+    <div class="vera"><img src="vera.jpg" alt="Vera"><div><b>Vera reads it with you</b><span>A 20-minute video reading, drawn live from your numbers</span></div></div>
+  </div>
+  <form class="card" id="f" novalidate>
+    <h2>Enter your birth details</h2>
+    <fieldset>
+      <legend>Date of birth</legend>
+      <div class="dob">
+        <select id="bm" aria-label="Month" required></select>
+        <select id="bd" aria-label="Day" required></select>
+        <select id="by" aria-label="Year" required></select>
+      </div>
+    </fieldset>
+    <div class="fld"><label class="l" for="nm">First name <span class="opt">(optional)</span></label><input type="text" id="nm" autocomplete="given-name" maxlength="40" placeholder="So Vera can say your name"></div>
+    <div class="fld hide" id="emf"><label class="l" for="em">Email <span class="opt">(optional)</span></label><input type="email" id="em" autocomplete="email" maxlength="120" placeholder="So Vera can send you your matrix"></div>
+    <div class="fld"><label class="l" for="area">Where do you feel it most right now?</label><select id="area"></select></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="go" type="submit">Calculate my matrix</button>
+    <p class="small">Turn your sound on for Vera's reading. Your birth date stays on this device.</p>
+  </form>
+</div></header>
+
+<main class="land">
+  <section class="lsec split">
+    <div class="sample"><svg id="sample" viewBox="0 0 500 500" role="img" aria-label="An example destiny matrix"></svg><p class="small">An example matrix. Yours is drawn from your own birth date.</p></div>
+    <div class="free">
+      <h2>Your free core arcana preview</h2>
+      <div class="row open"><b>Core personality</b><span>The number in the middle of your matrix, and what it says about you. Free with your matrix.</span></div>
+      <div class="row lockd"><b>Money and wealth line</b><span>Opens in your full reading</span><i aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><rect x="1" y="8" width="14" height="9" rx="2" fill="#550016"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#550016" stroke-width="2"/></svg></i></div>
+      <div class="row lockd"><b>Love and relationships channel</b><span>Opens in your full reading</span><i aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><rect x="1" y="8" width="14" height="9" rx="2" fill="#550016"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#550016" stroke-width="2"/></svg></i></div>
+      <div class="row lockd"><b>Karmic tail and past debt</b><span>Opens in your full reading</span><i aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><rect x="1" y="8" width="14" height="9" rx="2" fill="#550016"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#550016" stroke-width="2"/></svg></i></div>
+      <a class="go" href="#f">Calculate my matrix</a>
+    </div>
+  </section>
+
+  <section class="lsec split rev">
+    <div class="book"><img src="book.jpg" width="1152" height="864" alt="The destiny matrix reading by Vera: the closed book and an open spread with the matrix and the chapter on core personality" loading="lazy"></div>
+    <div>
+      <h2>What's inside your full reading</h2>
+      <ul class="ticks">
+        <li>Your karmic tail, read from the bottom number up, and released</li>
+        <li>Your money line: what keeps money from staying, and what lets it in</li>
+        <li>Your love line, and the person your matrix points to</li>
+        <li>Your purpose, and where you've been held back from it</li>
+        <li>Your coming year, month by month</li>
+      </ul>
+      <p class="small">Opens in your browser within 24 hours. No birth time needed.</p>
+      <a class="go" href="#f">Get my reading</a>
+    </div>
+  </section>
+  <footer>For entertainment. A destiny matrix reading is a personal interpretation of your birth date, not medical, legal or financial advice.<br>ClickBank is the retailer of products on this site. CLICKBANK® is a registered trademark of Click Sales, Inc., a Delaware corporation located at 1444 S. Entertainment Ave., Suite 410 Boise, ID 83709, USA and used by permission. ClickBank's role as retailer does not constitute an endorsement, approval or review of these products or any claim, statement or opinion used in promotion of these products.</footer>
+</main>
+</div>
+
+<div class="load hide" id="load" role="status" aria-live="polite">
+  <div class="lbox"><svg width="120" height="120" class="spin" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#550016"/><g fill="none" stroke="#F5BF03" stroke-width="3.00"><circle cx="100" cy="100" r="86.00"/><circle cx="100" cy="100" r="80.00"/><line x1="179.45" y1="132.91" x2="188.69" y2="136.74"/><line x1="132.91" y1="179.45" x2="136.74" y2="188.69"/><line x1="67.09" y1="179.45" x2="63.26" y2="188.69"/><line x1="20.55" y1="132.91" x2="11.31" y2="136.74"/><line x1="20.55" y1="67.09" x2="11.31" y2="63.26"/><line x1="67.09" y1="20.55" x2="63.26" y2="11.31"/><line x1="132.91" y1="20.55" x2="136.74" y2="11.31"/><line x1="179.45" y1="67.09" x2="188.69" y2="63.26"/><g stroke-width="4.50" stroke-linejoin="round"><path d="M100.00 38.00L162.00 100.00L100.00 162.00L38.00 100.00Z"/><path d="M143.84 56.16L143.84 143.84L56.16 143.84L56.16 56.16Z"/></g></g><circle cx="100.00" cy="38.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="162.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="100.00" cy="162.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="38.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="100" cy="100" r="13.00" fill="#F5BF03"/></svg>
+    <ol class="steps" id="steps">
+      <li>Reading your birth date</li>
+      <li>Drawing your destiny matrix</li>
+      <li>Finding your karmic tail</li>
+      <li>Connecting you to Vera</li>
+    </ol>
+  </div>
+</div>
+<div id="callWrap" class="hide"><div class="top"><div class="brand"><svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#550016"/><g fill="none" stroke="#F5BF03" stroke-width="3.00"><circle cx="100" cy="100" r="86.00"/><circle cx="100" cy="100" r="80.00"/><line x1="179.45" y1="132.91" x2="188.69" y2="136.74"/><line x1="132.91" y1="179.45" x2="136.74" y2="188.69"/><line x1="67.09" y1="179.45" x2="63.26" y2="188.69"/><line x1="20.55" y1="132.91" x2="11.31" y2="136.74"/><line x1="20.55" y1="67.09" x2="11.31" y2="63.26"/><line x1="67.09" y1="20.55" x2="63.26" y2="11.31"/><line x1="132.91" y1="20.55" x2="136.74" y2="11.31"/><line x1="179.45" y1="67.09" x2="188.69" y2="63.26"/><g stroke-width="4.50" stroke-linejoin="round"><path d="M100.00 38.00L162.00 100.00L100.00 162.00L38.00 100.00Z"/><path d="M143.84 56.16L143.84 143.84L56.16 143.84L56.16 56.16Z"/></g></g><circle cx="100.00" cy="38.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="162.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="143.84" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="100.00" cy="162.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="143.84" r="7.00" fill="#F5BF03"/><circle cx="38.00" cy="100.00" r="7.00" fill="#F5BF03"/><circle cx="56.16" cy="56.16" r="7.00" fill="#F5BF03"/><circle cx="100" cy="100" r="13.00" fill="#F5BF03"/></svg><span>Read My Destiny</span></div><div class="rf"><img src="vera.jpg" alt=""><span>Vera is reading<br>for <b id="rfn">you</b></span></div></div>
+<main id="call" class="call">
+  <div class="stage">
+    <div>
+      <div class="frame" id="frame">
+        <video id="vid" playsinline preload="auto"></video><video id="vid2" playsinline preload="auto" aria-hidden="true"></video>
+        <div class="buf hide" id="buf" aria-hidden="true"></div><div class="ctl"><button id="cc" aria-pressed="true" aria-label="Captions">CC</button><button id="pp" aria-label="Pause">❚❚</button></div>
+        <button class="veil hide" id="veil"><span id="veilt">Tap to continue</span></button>
+      </div>
+      <div class="cap" id="cap" aria-live="off"></div>
+      <div class="under hide" id="under"></div>
+    </div>
+    <aside class="screen" aria-label="Your destiny matrix">
+      <h2 id="mxh">Your destiny matrix</h2>
+      <div class="who" id="who"></div>
+      <div class="mx" id="mx"><svg id="svg" viewBox="-48 -48 496 496" role="img" aria-label="Your destiny matrix"></svg><button class="touch hide" id="touch" aria-label="Hold your fingertip here for three seconds"></button></div>
+      <div class="notes" id="notes"></div>
+    </aside>
+    <section class="offer hide" id="offer">
+      <h2>Your karmic tail release</h2>
+      <p>Vera reads your whole destiny matrix, and releases your tail inside the reading, number by number.</p>
+      <ul>
+        <li>Every line of your matrix: your money, your love line, your purpose, and your coming year month by month</li>
+        <li>Your karmic tail released inside it, starting from the bottom number</li>
+        <li>Your reading opens in your browser within 24 hours</li>
+        <li>Nothing for you to do. You just read it</li>
+      </ul>
+      <p class="price hide" id="price"></p>
+      <button class="go" data-yes>Give Vera my yes</button>
+    </section>
+  </div>
+
+  <div id="more" class="more hide">
+    <section class="sec">
+      <h2>What the rest of your matrix holds</h2>
+      <p class="sub">Vera has drawn these lines from your birth date. They open in your full reading.</p>
+      <div class="locks" id="locks"></div>
+    </section>
+
+    <section class="sec">
+      <h2>When a tail runs in the minus, it shows up like this</h2>
+      <div class="pains">
+        <div><b>Money that never stays</b><p>It comes in and goes straight back out, however hard you work.</p></div>
+        <div><b>The same heartbreak, again</b><p>Different people, the same ending, and you're left wondering what's wrong with you.</p></div>
+        <div><b>Stuck where you are</b><p>You know you were meant for more, and the door never quite opens.</p></div>
+        <div><b>Carrying everyone</b><p>You give your time, your money and your heart, and come up short every time.</p></div>
+      </div>
+      <p class="bridge">Your reading names the number behind each of these in your own matrix, and shows how it turns from the minus to the plus.</p>
+    </section>
+
+    <section class="sec">
+      <h2>What's in your full reading</h2>
+      <div class="inside">
+        <div><b>Your karmic tail, released</b><p>All three numbers, read from the bottom up, and released one by one.</p></div>
+        <div><b>Your money line</b><p>What blocks money from staying with you, and what lets it in.</p></div>
+        <div><b>Your love line</b><p>The pattern you keep repeating, and the person your matrix points to.</p></div>
+        <div><b>Your purpose</b><p>What you were born to do, and where you've been held back from it.</p></div>
+        <div><b>Your coming year, month by month</b><p>The ages and months that light up for you, and what each one brings.</p></div>
+        <div><b>From minus to plus</b><p>For every number in the minus, what it looks like in the plus, and how to live it.</p></div>
+      </div>
+    </section>
+
+    <section class="sec buy">
+      <h2>Your karmic tail release reading</h2>
+      <p>Opens in your browser within 24 hours of your yes. No birth time needed.</p>
+      <p class="price hide" data-price></p>
+      <p class="guar hide" id="guar"></p>
+      <button class="go" data-yes>Give Vera my yes</button>
+    </section>
+
+    <section class="sec">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>Do I need my birth time?</summary><p>No. A destiny matrix is drawn from your birth date alone.</p></details>
+        <details><summary>How soon do I get my reading?</summary><p>Within 24 hours of your yes. It opens in your browser, on your phone or your computer.</p></details>
+        <details><summary>What is a karmic tail?</summary><p>The three numbers at the bottom of your matrix. They describe what was carried into your life from before you, and where it holds you back.</p></details>
+        <details><summary>Do I have to do anything for the release?</summary><p>No exercises and nothing to get right. Vera does the release inside your reading. You just read it.</p></details>
+        <details><summary>What happens after midnight?</summary><p>Your hold on your tail ends at midnight unless Vera has your yes. With your yes, it stays on until your release is done.</p></details>
+      </div>
+      <button class="go" data-yes style="margin-top:22px">Give Vera my yes</button>
+    </section>
+  </div>
+
+  <p class="end hide" id="end">Vera's reading has ended. Your tail is still held until midnight.</p>
+  <footer>For entertainment. A destiny matrix reading is a personal interpretation of your birth date, not medical, legal or financial advice.<br>ClickBank is the retailer of products on this site. CLICKBANK® is a registered trademark of Click Sales, Inc., a Delaware corporation located at 1444 S. Entertainment Ave., Suite 410 Boise, ID 83709, USA and used by permission. ClickBank's role as retailer does not constitute an endorsement, approval or review of these products or any claim, statement or opinion used in promotion of these products.</footer>
+</main>
+</div>
+
+<div class="bar hide" id="bar"><span class="msg">Your tail is held until midnight. <span class="clock" data-clock></span> left</span><button class="go" data-yes>Give Vera my yes</button></div>
+
+<div class="yes hide" id="yes" role="dialog" aria-modal="true" aria-labelledby="yh">
+  <div class="yesbox">
+    <button class="x" id="yx" aria-label="Close">×</button>
+    <h2 id="yh">Give Vera your yes</h2>
+    <p>Write it in your own words, then sign it with your name. Vera begins your reading as soon as it's done.</p>
+    <form id="yf" novalidate style="margin-top:6px">
+      <div><label class="l" for="yt">Your yes</label><textarea id="yt" maxlength="600" placeholder="For example: Yes, Vera. I'm ready to set down what was never mine."></textarea></div>
+      <div><label class="l" for="ys">Your name</label><input type="text" id="ys" autocomplete="name" maxlength="80"></div>
+      <div class="err" id="yerr" role="alert"></div>
+      <button class="go" type="submit">Continue to payment</button>
+      <p class="small" id="ynote">Your yes and your name are kept with your reading.</p>
+    </form>
+    <p class="small mocknote hide" id="nopay">The order page isn't connected yet. Add your ClickBank vendor nickname to CONFIG at the top of the page script.</p>
+  </div>
+</div>
+
+<script>
+{
+/* ===== Settings: fill these in ===== */
+const CONFIG={
+  clickbankVendor:'',      // your ClickBank vendor nickname, e.g. 'veraread'. The yes button opens https://NICKNAME.pay.clickbank.net/?cbitems=ITEM
+  clickbankItem:'1',        // the ClickBank item number of the reading
+  checkoutUrl:'',           // optional: any other order page; used instead of ClickBank when set. Nothing personal is added to it.
+  leadUrl:'',               // optional: a form endpoint (your email tool's form action). When set, an email box shows on the first form and email, first name and area are POSTed there.
+  price:'$47',              // shown on the offer, e.g. '$39'. Leave empty to hide.
+  guarantee:'',            // your refund promise, shown under the price. Leave empty to hide.
+  videoBase:'',            // where the v/ chunks live; '' means next to this page
+};
+/* =================================== */
+
+const $=id=>document.getElementById(id);
+if(CONFIG.leadUrl){$('emf').classList.remove('hide')}
+const r22=n=>{while(n>22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n};
+const NAMES={1:'the Magician',2:'the High Priestess',3:'the Empress',4:'the Emperor',5:'the Hierophant',6:'the Lovers',7:'the Chariot',8:'Justice',9:'the Hermit',10:'the Wheel of Fortune',11:'Strength',12:'the Hanged Man',13:'Death',14:'Temperance',15:'the Devil',16:'the Tower',17:'the Star',18:'the Moon',19:'the Sun',20:'Judgement',21:'the World',22:'the Fool'};
+/* what the number over her age is about to deliver */
+const AGE={1:'A start you make with your own hands. Something you begin now takes hold.',2:'A quiet knowing. You will see clearly what you only sensed before.',3:'Plenty. Comfort, care and money that grows instead of draining away.',4:'Solid ground. A home, a position, something that finally stays put.',5:'The right guide. Someone older or wiser opens a door for you.',6:'A choice of the heart, and someone who chooses you back.',7:'Movement. A road opens, a trip, a move, a win you have chased.',8:'Fairness returned. What you are owed comes back to you.',9:'Peace and clarity. Time to yourself that heals instead of hurts.',10:'A turn of luck. Money or a chance arrives when you least expect it.',11:'New strength. Energy and courage you have not felt in years.',12:'A release. Something you have held up alone is taken off your shoulders.',13:'An ending that frees you. What has drained you leaves for good.',14:'Balance. Your health, your money and your days come back into measure.',15:'Money and pull. People are drawn to you and pay what you are worth.',16:'A breakthrough. A wall you have hit for years gives way.',17:'Recognition. Your gift is seen at last, and rewarded.',18:'Your intuition sharpens. A hidden thing comes to light in your favor.',19:'Warmth and joy. Good news, family, and days that feel light again.',20:'Your family line heals. Old wounds close and people come back.',21:'Your world opens. Travel, freedom and a life that grows bigger.',22:'A fresh, free start. You get to begin again, lighter.'};
+/* one written line about her, from the middle of her matrix */
+const MID={1:'You start things others only talk about, and you are left to finish them alone.',2:'You know things before they happen, and you keep most of it to yourself.',3:'You make everyone around you comfortable, and rarely let anyone look after you.',4:'You are the one who holds everything together, and you are tired of holding it.',5:'You live by your word, and you expect others to, even when they don\'t.',6:'You love with your whole heart, and you give it to people who don\'t always give back.',7:'You keep going when anyone else would stop, and you rarely let yourself arrive.',8:'You can\'t stand unfairness, and you\'ve had more than your share of it.',9:'You are wiser than people realize, and lonelier than you let on.',10:'Your life has turned on luck, good and bad, more than you think it should.',11:'You are the strong one, and nobody thinks to ask if you are alright.',12:'You give and give, and you are the last one you take care of.',13:'You have had to start over more times than anyone knows.',14:'You keep the peace for everyone, and it costs you your own.',15:'You draw people in without trying, and some of them take too much.',16:'You have rebuilt your life from the ground up, and you can do it again.',17:'You have a light in you that the right people have never been allowed to see.',18:'You feel everything, and you worry about the people you love more than they know.',19:'You warm every room you walk into, even on days you feel cold inside.',20:'You carry your family, the living and the ones before them.',21:'You were made for a bigger life than the one you\'ve been given so far.',22:'You have a free spirit that life keeps trying to fence in.'};
+const AREAS=[['money','My money','It\'s in your money.'],['love','My love life','It\'s in your love life.'],['purpose','My purpose','It\'s in your purpose.'],['health','My health','It\'s in your health.'],['loss','A loss I carry','It\'s in a loss you carry.']];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---- intake ---- */
+$('bm').innerHTML='<option value="">Month</option>'+MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+$('bd').innerHTML='<option value="">Day</option>'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('');
+const thisYear=new Date().getFullYear();
+$('by').innerHTML='<option value="">Year</option>'+Array.from({length:thisYear-18-1920+1},(_,i)=>`<option>${thisYear-18-i}</option>`).join('');
+$('area').innerHTML='<option value="">Choose one</option>'+AREAS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+setTimeout(drawSample);
+try{const s=JSON.parse(localStorage.getItem('vera-intake')||'null');if(s){$('bm').value=s.m;$('bd').value=s.d;$('by').value=s.y;$('nm').value=s.n||'';if(s.a)$('area').value=s.a}}catch(e){}
+
+let U=null;
+$('f').addEventListener('submit',e=>{e.preventDefault();
+  const m=+$('bm').value,d=+$('bd').value,y=+$('by').value,n=$('nm').value.trim(),a=$('area').value;
+  const dt=new Date(y,m-1,d);
+  let msg='';
+  if(!m||!d||!y)msg='Choose the month, day and year you were born.';
+  else if(dt.getMonth()!==m-1)msg=`${MONTHS[m-1]} doesn't have a day ${d}. Check your birth date.`;
+  else if(!a)msg='Choose where you feel it most.';
+  $('err').textContent=msg;if(msg)return;
+  const em=$('em').value.trim();
+  if(!msg&&em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))msg='Check your email address, or leave it empty.';
+  $('err').textContent=msg;if(msg)return;
+  try{localStorage.setItem('vera-intake',JSON.stringify({m,d,y,n,a}))}catch(e){}
+  if(CONFIG.leadUrl&&em){const fd=new FormData();fd.append('email',em);fd.append('first_name',n);fd.append('area',a);fetch(CONFIG.leadUrl,{method:'POST',body:fd,mode:'no-cors'}).catch(()=>{})}
+  U=reading(d,m,y,n,a);unlock();showLoad();startCall();
+});
+
+/* ---- the matrix ---- */
+function reading(d,m,y,name,area){
+  const A=r22(d),B=r22(m),C=r22(String(y).split('').reduce((s,c)=>s+ +c,0)),D=r22(A+B+C),E=r22(A+B+C+D);
+  const F=r22(A+B),G=r22(B+C),H=r22(C+D),I=r22(D+A);
+  const D1=r22(D+E),D2=r22(D+D1);
+  const now=new Date();let age=now.getFullYear()-y;if(now.getMonth()<m-1||(now.getMonth()===m-1&&now.getDate()<d))age--;
+  const K=[A,F,B,G,C,H,D,I];
+  const pointAt=a=>{a=((a%80)+80)%80;const k=Math.floor(a/10),p=K[k],q=K[(k+1)%8],mid=r22(p+q),s=Math.floor((a%10)/2.5);return [p,r22(p+mid),mid,r22(mid+q)][s]};
+  const slot=Math.floor(age/2.5)*2.5;
+  const ages=[slot+5,slot+10].map(x=>Math.ceil(x));
+  const close=new Date(now.getFullYear(),now.getMonth(),now.getDate()+21);
+  return {name,area,A,B,C,D,E,F,G,H,I,D1,D2,age,slot,ageNum:pointAt(age),ages,agesNum:ages.map(pointAt),close};
+}
+const P={A:[50,200],F:[94,94],B:[200,50],G:[306,94],C:[350,200],H:[306,306],D:[200,350],I:[94,306],E:[200,200],D1:[200,258],D2:[200,304]};
+const agePos=a=>{const f=(180-(((a%80)+80)%80)*4.5)*Math.PI/180;return [200+212*Math.cos(f),200-212*Math.sin(f)]};
+const TC={B:['#8ccbef','#4a9ccc'],G:['#86d19a','#4fa866'],C:['#f5ad5b','#d4872f'],H:['#b8a4e0','#8c74c4'],D:['#9a7cc6','#6f52a3'],I:['#ef8a8a','#cc5c5c'],A:['#f3a5ac','#d47b85'],F:['#c3b3e6','#9884c9'],E:['#F5BF03','#c99700'],X:['#ffffff','#c99700']};
+function drawSample(){
+  const u=reading(16,7,1988,'',''),c=250,R=196,r=104;
+  const pos=(i,rad)=>{const a=(-90+i*45)*Math.PI/180;return [c+rad*Math.cos(a),c+rad*Math.sin(a)]};
+  // clockwise from the top: B, G, C, H, D, I, A, F
+  const ring=[u.B,u.G,u.C,u.H,u.D,u.I,u.A,u.F];
+  const O=ring.map((n,i)=>[...pos(i,R),n,i%2===0]);
+  const I=ring.map((n,i)=>[...pos(i,r),r22(n+u.E)]);
+  const ln=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  const ticks=[...Array(8)].map((_,i)=>{const a=(-90+22.5+i*45)*Math.PI/180;return `<line x1="${c+206*Math.cos(a)}" y1="${c+206*Math.sin(a)}" x2="${c+230*Math.cos(a)}" y2="${c+230*Math.sin(a)}"/>`}).join('');
+  // one colour per position, clockwise from the top, as in the reference chart
+  const COL=[['#8ccbef','#4a9ccc'],['#86d19a','#4fa866'],['#f5ad5b','#d4872f'],['#b8a4e0','#8c74c4'],['#9a7cc6','#6f52a3'],['#ef8a8a','#cc5c5c'],['#f3a5ac','#d47b85'],['#c3b3e6','#9884c9']];
+  const node=([x,y,n],i)=>`<g transform="translate(${x} ${y})"><circle r="33" fill="${COL[i][0]}" stroke="${COL[i][1]}" stroke-width="2"/><text y="9" text-anchor="middle" class="num" font-size="26" fill="#1d1d2b">${n}</text></g>`;
+  $('sample').innerHTML=`<g fill="none" stroke="#c99700" stroke-width="1.6">
+    <circle cx="${c}" cy="${c}" r="218"/><circle cx="${c}" cy="${c}" r="211"/>
+    <circle cx="${c}" cy="${c}" r="203" stroke-dasharray="1.5 6" stroke-linecap="round"/>
+    <circle cx="${c}" cy="${c}" r="${r}"/>${ticks}
+    ${ln(O[0],O[2])}${ln(O[2],O[4])}${ln(O[4],O[6])}${ln(O[6],O[0])}
+    ${ln(O[1],O[3])}${ln(O[3],O[5])}${ln(O[5],O[7])}${ln(O[7],O[1])}
+    ${O.map(o=>ln(o,[c,c])).join('')}</g>
+    ${I.map(([x,y,n])=>`<g transform="translate(${x} ${y})"><circle r="19" fill="#fff" stroke="#c99700" stroke-width="1.6"/><text y="6" text-anchor="middle" class="num" font-size="16" fill="#1d1d2b">${n}</text></g>`).join('')}
+    ${O.map(node).join('')}
+    <g transform="translate(${c} ${c})"><circle r="40" fill="#F5BF03" stroke="#c99700" stroke-width="2"/><text y="11" text-anchor="middle" class="num" font-size="32" fill="#1d1d2b">${u.E}</text></g>`;
+}
+function drawMatrix(){
+  const s=$('svg');const t=(k,n,size=36,cls='')=>{const [x,y]=P[k];return `<g class="tile ${cls}" data-k="${k}" transform="translate(${x} ${y})"><circle class="halo" r="${size*.95}" fill="url(#halo)" opacity="0"/><circle r="${size/2+2}" fill="${(TC[k]||TC.X)[0]}" stroke="${(TC[k]||TC.X)[1]}" stroke-width="2"/><text y="${size*.18}" text-anchor="middle" class="num" font-size="${size*.5}" fill="#1d1d2b">${n}</text></g>`};
+  const [ax,ay]=agePos(U.slot);
+  s.innerHTML=`<defs>
+   <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset=".55" stop-color="#F5BF03"/><stop offset="1" stop-color="#c99700"/></linearGradient>
+   <radialGradient id="halo"><stop offset="0" stop-color="#F5BF03" stop-opacity=".95"/><stop offset="1" stop-color="#F5BF03" stop-opacity="0"/></radialGradient></defs>
+   <circle cx="200" cy="200" r="212" fill="none" stroke="#972b43" stroke-width="1.2"/>
+   <g fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="7 5" stroke-linecap="round" opacity=".75" id="stitch">
+     <path d="M50 200L200 50L350 200L200 350Z"/><path d="M94 94H306V306H94Z"/><path d="M200 200V350"/>
+     <path id="loveln" d="M200 200L306 306" stroke="#F5BF03" stroke-dasharray="none" stroke-width="3" opacity="0"/></g>
+   <path id="tline" d="M200 350 Q ${(200+ax)/2+20} ${(350+ay)/2+30} ${ax} ${ay}" fill="none" stroke="#F5BF03" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+   ${t('A',U.A)}${t('F',U.F)}${t('B',U.B)}${t('G',U.G)}${t('C',U.C)}${t('H',U.H)}${t('I',U.I)}
+   ${t('D',U.D,36,'tail')}${t('D2',U.D2,32,'tail')}${t('D1',U.D1,32,'tail')}${t('E',U.E,46)}
+   <g id="agemark" transform="translate(${ax} ${ay})" opacity="0"><circle r="40" fill="url(#halo)"/><circle id="agering" r="27" fill="none" stroke="#F5BF03" stroke-width="2.5" opacity="0"/><circle r="19" fill="#F5BF03" stroke="#ffffff" stroke-width="2.5"/><text y="7" text-anchor="middle" class="num" font-size="18" fill="#111111">${U.ageNum}</text><text y="42" text-anchor="middle" font-size="18" fill="#ffffff">age ${U.age}</text></g>
+   ${U.ages.map((a,i)=>{const [x,y]=agePos(U.slot+5*(i+1));return `<g class="more" transform="translate(${x} ${y})" opacity="0"><circle r="30" fill="url(#halo)"/><circle r="16" fill="#ffffff" stroke="#F5BF03" stroke-width="2.5"/><text y="6" text-anchor="middle" class="num" font-size="15" fill="#111111">${U.agesNum[i]}</text><text y="36" text-anchor="middle" font-size="17" fill="#ffffff">${a}</text></g>`}).join('')}`;
+  s.querySelectorAll('.tile').forEach(g=>g.style.transition='opacity .6s');
+}
+function locks(){const L=[['Your money line',U.G,'The number on your money line shows what has kept money from staying with you, and the month it starts to turn. It begins with what your family taught you about'],
+ ['Your love line',U.H,'Your love line carries a name. The person your matrix points to is closer than you think, and the first sign comes when'],
+ ['Your karmic tail, released',U.D,'Your tail starts with the number at the bottom. Released from the minus, it becomes your strongest gift, the one that']];
+ const lk='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="8" width="14" height="9" rx="2" fill="#550016"/><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#550016" stroke-width="2"/></svg>';
+ $('locks').innerHTML=L.map(([h,n,t])=>`<div class="lock"><h3>${h}: ${n}, ${NAMES[n]}</h3><div class="t" aria-hidden="true">${t} ${t}</div><div class="k">${lk} Opens in your full reading</div></div>`).join('')}
+const glow=(sel,on)=>$('svg').querySelectorAll(sel).forEach(g=>{const h=g.querySelector('.halo');if(h)h.setAttribute('opacity',on?'.85':'0')});
+
+/* ---- what appears on her screen, and when (seconds into each piece) ---- */
+const PI={'P1':0,'T':1,'AR':2,'P2':3};
+const TL=[['P1',20.82,'drawn',1],['P1',23.62,'tail',1],['P1',116.32,'age',1],['P1',122.72,'ageText',1],['P1',143.72,'problem',1],['P1',154.42,'middle',1],['P1',228.72,'read',1],['P1',245.42,'read',0],['P1',245.42,'clock',1],['P1',274.82,'ring',1],['P1',353.06,'line',1],['P1',517.76,'last',1],
+ ['P2',22.4,'close',1],['P2',120.7,'line',1],['P2',138.7,'offer',1],['P2',349.04,'touch',1],['P2',367.04,'touch',0],['P2',418.74,'love',1],['P2',433.64,'more',1],['P2',449.14,'clock',1],['P2',459.94,'more',0],['P2',459.94,'plus10',1]];
+let S={},shown={};
+function stateAt(pi,t){const st={};for(const [p,tt,k,v] of TL){const i=PI[p];if(i<pi||(i===pi&&t>=tt))st[k]=v}return st}
+function apply(st){
+  const ch=k=>st[k]!==S[k];
+  const svg=$('svg');
+  if(ch('drawn')){svg.style.opacity=st.drawn?1:.18;$('stitch').style.opacity=st.drawn?.75:.3}
+  if(ch('tail')||ch('last')){glow('.tail',!!st.tail&&!st.last);if(st.last)glow('[data-k=D]',true)}
+  if(ch('age'))$('agemark').setAttribute('opacity',st.age?1:0);
+  if(ch('ring'))$('agering').setAttribute('opacity',st.ring?1:0);
+  if(ch('middle'))glow('[data-k=E]',!!st.middle);
+  if(ch('line'))$('tline').style.strokeDashoffset=st.line?0:1;
+  if(ch('love'))$('loveln').setAttribute('opacity',st.love?.95:0);
+  if(ch('more'))svg.querySelectorAll('.more').forEach(g=>g.setAttribute('opacity',st.more?1:0));
+  if(ch('problem')){$('under').textContent=AREAS.find(a=>a[0]===U.area)[2];$('under').classList.toggle('hide',!st.problem)}
+  if(ch('touch')){$('touch').classList.toggle('hide',!st.touch);if(st.touch)note('touch','lamp',`Hold your fingertip on the middle of your matrix for three seconds.`);else drop('touch')}
+  if(ch('offer')&&st.offer){$('offer').classList.remove('hide');$('more').classList.remove('hide');$('bar').classList.remove('hide')}
+  if(st.ageText)note('ageText','',`<b>${U.ageNum}, ${NAMES[U.ageNum]}</b> stands over your age, ${U.age}. ${AGE[U.ageNum]}`);
+  if(st.middle)note('middle','',`<b>${U.E}, ${NAMES[U.E]}</b> is the middle of your matrix. ${MID[U.E]}`);
+  if(ch('read')){if(st.read)note('read','quote','I\'m ready to set down what was never mine. For me, and for everyone who comes after me.');else drop('read')}
+  if(st.clock)note('clock','lamp',`Your tail is held until midnight. <span class="clock" data-clock></span> left.`);
+  if(st.close){const days=21;note('close','lamp',`Your tail closes on <b>${U.close.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</b>. ${days} days left.`)}
+  if(st.love)note('love','',`Your love line is lit.`);
+  if(st.more)note('more','',`Two more ages lit up: <b>${U.ages[0]}</b> and <b>${U.ages[1]}</b>.`);
+  if(ch('more')&&!st.more)drop('more');
+  if(st.plus10)note('plus10','lamp',`The next time your tail lights up, you'll be <b>${U.age+10}</b>.`);
+  S=st;tick();
+}
+function note(k,cls,html){if(shown[k])return;const d=document.createElement('div');d.className='note '+cls;d.innerHTML=html;d.dataset.k=k;$('notes').prepend(d);shown[k]=d}
+function drop(k){if(shown[k]){shown[k].remove();delete shown[k]}}
+
+/* midnight clock */
+function tick(){const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((mid-n)/1000));const t=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;document.querySelectorAll('[data-clock]').forEach(e=>e.textContent=t)}
+setInterval(tick,1000);
+
+/* the touch, in section 15 */
+let hold=null;
+$('touch').addEventListener('pointerdown',e=>{e.preventDefault();glow('[data-k=E]',true);hold=setTimeout(()=>{drop('touch');note('touched','lamp','Vera has your touch.');$('touch').classList.add('hide')},3000)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('touch').addEventListener(ev,()=>{clearTimeout(hold)}));
+
+
+/* ---- loading screen ---- */
+const LOAD_MS=3000;   // the loader stays this long before Vera starts speaking
+let loadT0=0,loadTimers=[],bufT=0;
+function showLoad(){const L=$('load'),li=[...$('steps').children];L.classList.remove('hide','fade');loadT0=performance.now();
+  li.forEach(x=>x.className='');li[0].className='on';
+  loadTimers=li.slice(1).map((x,i)=>setTimeout(()=>{li[i].className='done';x.className='on'},700*(i+1)))}
+function hideLoad(){const L=$('load');if(L.classList.contains('hide')||L.classList.contains('fade'))return;
+  loadTimers.forEach(clearTimeout);[...$('steps').children].forEach(x=>x.className='done');
+  L.classList.add('fade');setTimeout(()=>L.classList.add('hide'),480)}
+/* Vera starts from her first frame only once the loader is done: the first chunk is buffered
+   and all four steps have shown (3 s). If it never gets ready, offer a tap after 15 s. */
+async function begin(){
+  const ready=new Promise(r=>{if(vid.readyState>=3)r();else{vid.addEventListener('canplay',r,{once:true});setTimeout(r,15000)}});
+  await ready;await new Promise(r=>setTimeout(r,Math.max(0,LOAD_MS-(performance.now()-loadT0))));
+  if(vid.readyState<3){hideLoad();veil('Tap to start Vera\'s reading');return}
+  hideLoad();vid.currentTime=0;
+  vid.play().then(()=>{started=true}).catch(()=>veil('Tap to start Vera\'s reading'));
+}
+/* the first tap is what lets phones play sound later: start and stop both players inside it */
+function unlock(){V.forEach(v=>{try{const p=v.play();if(p)p.catch(()=>{});v.pause()}catch(e){}})}
+/* ---- the call: four pieces in a row, played chunk by chunk ---- */
+let frozen=false,M,fmt='wide',seq=[],k=0,cues={},capOn=true,started=false;
+const V=[$('vid'),$('vid2')];let vid=V[0];V[1].classList.add('off');
+const other=()=>vid===V[0]?V[1]:V[0];
+async function startCall(){
+  $('intakeWrap').classList.add('hide');$('callWrap').classList.remove('hide');window.scrollTo(0,0);
+  $('rfn').textContent=U.name||'you';
+  $('who').textContent=`Drawn for ${U.name||'you'}, born ${MONTHS[$('bm').value-1]} ${$('bd').value}, ${$('by').value}`;
+  locks();drawMatrix();$('svg').style.opacity=.18;$('stitch').style.opacity=.3;S={};apply({});
+  try{M=await (await fetch((CONFIG.videoBase||'')+'manifest.json')).json()}catch(e){$('cap').textContent='The reading could not load. Check your connection and refresh the page.';hideLoad();return}
+  const pieces=[['P1','PART-1'],['T','TAIL-'+String(U.D).padStart(2,'0')],['AR','AREA-'+U.area],['P2','PART-2']];
+  const phone=matchMedia('(max-width:700px) and (orientation:portrait)').matches;
+  fmt=phone&&M['PART-1'].tall?'tall':'wide';$('frame').classList.toggle('tall',fmt==='tall');
+  seq=[];for(const [key,n] of pieces){let st=0;M[n][fmt].forEach((d,i)=>{seq.push({key,n,i,st});st+=d})}
+  await Promise.all(pieces.map(([,n])=>loadCues(n)));
+  load(0,false);begin();
+}
+const url=x=>`${CONFIG.videoBase||''}v/${x.n}-${fmt}-${x.i}.mp4`;
+/* Two players take turns: while one plays, the other has the next chunk loaded and waiting,
+   so the change is instant, like a live call. Every change, between chunks and between pieces, is a straight cut with nothing added. */
+function prep(i){const o=other(),x=seq[i];if(!x)return;if(o.dataset.i!==String(i)){o.dataset.i=i;o.src=url(x);o.load()}}
+function load(i,play){k=i;vid.dataset.i=i;vid.src=url(seq[k]);if(play)vid.play().then(()=>{started=true}).catch(()=>veil('Tap to start Vera\'s reading'));prep(k+1)}
+function next(){
+  const old=vid,nw=other();k++;
+  if(nw.dataset.i!==String(k)){nw.dataset.i=k;nw.src=url(seq[k])}
+  vid=nw;if(nw.currentTime>0.05)nw.currentTime=0;
+  nw.style.transition='none';
+  nw.style.zIndex=2;old.style.zIndex=1;
+  nw.play().then(()=>{nw.classList.remove('off')}).catch(()=>{nw.classList.remove('off');veil('Tap to continue')});
+  setTimeout(()=>{if(old===vid)return;old.style.transition='none';old.classList.add('off');old.removeAttribute('poster');prep(k+1)},120);
+}
+V.forEach(v=>{
+v.addEventListener('ended',e=>{if(e.target!==vid)return;if(k<seq.length-1)next();else{$('end').classList.remove('hide');$('bar').classList.remove('hide')}});
+v.addEventListener('timeupdate',e=>{if(e.target!==vid)return;const x=seq[k];if(!x||frozen)return;const t=x.st+vid.currentTime;apply(stateAt(PI[x.key],t));
+  const c=capOn&&(cues[x.n]||[]).find(c=>t>=c[0]&&t<c[1]);$('cap').textContent=c?c[2]:''});
+v.addEventListener('pause',e=>{if(e.target!==vid)return;if(!vid.ended&&started)veil('Paused. Tap to continue.');$('pp').textContent='▶';$('pp').setAttribute('aria-label','Play')});
+v.addEventListener('playing',e=>{if(e.target!==vid)return;clearTimeout(bufT);$('buf').classList.add('hide')});
+v.addEventListener('waiting',e=>{if(e.target!==vid||frozen||!started)return;clearTimeout(bufT);bufT=setTimeout(()=>{if(!vid.paused)$('buf').classList.remove('hide')},400)});
+v.addEventListener('play',e=>{if(e.target!==vid)return;$('veil').classList.add('hide');$('pp').textContent='❚❚';$('pp').setAttribute('aria-label','Pause')});
+});
+function veil(t){hideLoad();$('buf').classList.add('hide');$('veilt').textContent=t;$('veil').classList.remove('hide')}
+$('veil').onclick=()=>vid.play().then(()=>{started=true}).catch(()=>{});
+$('pp').onclick=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
+$('cc').onclick=()=>{capOn=!capOn;$('cc').setAttribute('aria-pressed',capOn);if(!capOn)$('cap').textContent=''};
+async function loadCues(n){try{const t=(await (await fetch((CONFIG.videoBase||'')+'c/'+n+'.vtt')).text()).replace(/\r/g,'');const ts=s=>s.trim().split(' ')[0].split(':').reverse().reduce((a,p,i)=>a+ +p*[1,60,3600][i],0);
+  cues[n]=t.split(/\n\n+/).map(b=>{const l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));if(i<0)return null;const [a,z]=l[i].split('-->');return [ts(a),ts(z),l.slice(i+1).join(' ')]}).filter(Boolean)}catch(e){cues[n]=[]}}
+
+if(location.hash==='#preview')window.veraSeam={next:()=>next(),state:()=>({k,n:seq.length,active:vid.id,src:vid.src.split('/').pop(),t:+vid.currentTime.toFixed(2),paused:vid.paused,other:other().src.split('/').pop(),otherReady:other().readyState,cls:V.map(v=>v.id+':'+v.className+':'+getComputedStyle(v).opacity)})};
+if(location.hash==='#preview')window.veraPreview=(pi,t)=>{frozen=true;vid.pause();$('veil').classList.add('hide');apply(stateAt(pi,t))};
+/* ---- her yes ---- */
+if(CONFIG.price){$('price').textContent=CONFIG.price;$('price').classList.remove('hide');document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=CONFIG.price;e.classList.remove('hide')})}
+if(CONFIG.guarantee){$('guar').textContent=CONFIG.guarantee;$('guar').classList.remove('hide')}
+document.querySelectorAll('[data-yes]').forEach(b=>b.onclick=openYes);
+let lastFocus=null;
+function openYes(){lastFocus=document.activeElement;$('yes').classList.remove('hide');if(!$('ys').value&&U)$('ys').value=U.name;setTimeout(()=>$('yt').focus(),50)}
+function closeYes(){$('yes').classList.add('hide');lastFocus&&lastFocus.focus()}
+$('yx').onclick=closeYes;
+$('yes').addEventListener('click',e=>{if(e.target===$('yes'))closeYes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('yes').classList.contains('hide'))closeYes()});
+$('yf').addEventListener('submit',e=>{e.preventDefault();
+  const t=$('yt').value.trim(),s=$('ys').value.trim();
+  let msg='';if(t.length<3)msg='Write your yes in your own words. A few words are enough.';else if(!s)msg='Sign it with your name.';
+  $('yerr').textContent=msg;if(msg)return;
+  try{localStorage.setItem('vera-yes',JSON.stringify({yes:t,name:s,at:new Date().toString()}))}catch(e){}
+  const order=CONFIG.checkoutUrl||(CONFIG.clickbankVendor?`https://${encodeURIComponent(CONFIG.clickbankVendor)}.pay.clickbank.net/?cbitems=${encodeURIComponent(CONFIG.clickbankItem||'1')}`:'');
+  if(!order){$('nopay').classList.remove('hide');return}
+  if(window.top===window)location.href=order;else{const a=document.createElement('a');a.href=order;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+});
+}
+</script>
+</body>
+</html>

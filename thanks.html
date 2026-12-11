@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vera has your yes</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* After-purchase page. ClickBank sends the buyer here (set it as the item's Thank You Page URL).
+   Same tokens as the sales page: white, deep crimson #550016, gold #F5BF03; Cinzel headings, Plus Jakarta Sans body. */
+:root{color-scheme:light;--ink:#111;--soft:#3d3d3d;--crim:#550016;--gold:#F5BF03}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 12px}
+h2{font-size:clamp(22px,3vw,27px);margin:0 0 10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{background:var(--crim);color:#fff;border-bottom:4px solid var(--gold)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.band .wrap{padding-top:clamp(34px,6vw,60px);padding-bottom:clamp(34px,6vw,56px)}
+.band p{margin:0;font-size:19px}
+.yesq{margin:26px 0 0;padding:16px 20px;border-left:4px solid var(--gold);background:#ffffff12;border-radius:0 10px 10px 0;font-size:19px}
+.yesq cite{display:block;margin-top:8px;font-style:normal;font-size:16px;color:var(--gold)}
+main .wrap{padding-top:40px;padding-bottom:40px}
+.receipt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid #e2d6d9}
+.receipt b{font-variant-numeric:tabular-nums;letter-spacing:.04em;box-shadow:inset 0 -.32em 0 var(--gold)}
+ol.next{list-style:none;padding:0;margin:0 0 36px;counter-reset:s}
+ol.next li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:0 14px;margin:0 0 22px}
+ol.next li::before{content:counter(s);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--crim);color:var(--gold);display:grid;place-items:center;font:600 20px Cinzel,Georgia,serif}
+ol.next b{font-size:19px}
+ol.next p{margin:2px 0 0;color:var(--soft)}
+.tail{margin:0 0 36px;padding:24px;border:2px solid var(--crim);border-top-width:6px;border-radius:16px}
+.tail p{margin:0 0 16px}
+.tiles{display:flex;gap:14px;justify-content:center}
+.tiles span{width:74px;height:74px;border-radius:12px;background:var(--crim);color:var(--gold);display:grid;place-items:center;font:700 30px "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;border:2px solid var(--gold)}
+.help{color:var(--soft);font-size:16px}
+.help a{color:var(--crim);font-weight:600}
+footer{border-top:1px solid #e2d6d9;color:var(--soft);font-size:13px;line-height:1.55}
+footer .wrap{padding-top:22px;padding-bottom:34px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 id="hi">Vera has your yes</h1>
+  <p>Your order went through. Your tail stays held until your release is done.</p>
+  <blockquote class="yesq hide" id="yq"><span id="yt"></span><cite id="yn"></cite></blockquote>
+</div></header>
+
+<main><div class="wrap">
+  <p class="receipt hide" id="rc"><span>Your order number</span><b id="rn"></b></p>
+
+  <h2>What happens next</h2>
+  <ol class="next">
+    <li><b>Your receipt is on its way</b><p>ClickBank emails your receipt to the address you used at checkout. Keep it: your order number is in it.</p></li>
+    <li><b>Vera reads your whole matrix</b><p>Your money line, your love line, your purpose and your coming year, with your karmic tail released inside the reading.</p></li>
+    <li><b>Your reading opens in your browser</b><p>Within 24 hours, a link to your reading arrives at the same email address. Open it on your phone or your computer.</p></li>
+  </ol>
+
+  <section class="tail hide" id="tail" aria-labelledby="th">
+    <h2 id="th">The tail Vera is releasing</h2>
+    <p>These are the three numbers at the bottom of your matrix. Your reading starts from the one furthest down.</p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <p class="help">Nothing in your inbox within 24 hours? Check your spam folder first. For anything about your order or a refund, ClickBank's support team can help at <a href="https://www.clkbank.com" rel="noopener">clkbank.com</a>.</p>
+</div></main>
+
+<footer><div class="wrap">For entertainment. A destiny matrix reading is a personal interpretation of your birth date, not medical, legal or financial advice.<br>ClickBank is the retailer of products on this site. CLICKBANK® is a registered trademark of Click Sales, Inc., a Delaware corporation located at 1444 S. Entertainment Ave., Suite 410 Boise, ID 83709, USA and used by permission. ClickBank's role as retailer does not constitute an endorsement, approval or review of these products or any claim, statement or opinion used in promotion of these products.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+/* ClickBank passes the buyer's name and receipt in the query string. Read them, then
+   take them out of the address bar so they don't sit in history or get shared. */
+const cname=(q.get('cname')||'').trim(),receipt=(q.get('cbreceipt')||'').trim();
+if(location.search)history.replaceState(null,'',location.pathname);
+let intake=null,yes=null;
+try{intake=JSON.parse(localStorage.getItem('vera-intake')||'null');yes=JSON.parse(localStorage.getItem('vera-yes')||'null')}catch(e){}
+const first=(cname.split(/\s+/)[0])||(intake&&intake.n)||(yes&&yes.name&&yes.name.split(/\s+/)[0])||'';
+if(first)$('hi').textContent=`Vera has your yes, ${first}`;
+if(receipt){$('rn').textContent=receipt;$('rc').classList.remove('hide')}
+if(yes&&yes.yes){$('yt').textContent=`"${yes.yes}"`;$('yn').textContent=yes.name||'';$('yq').classList.remove('hide')}
+if(intake&&intake.d&&intake.m&&intake.y){
+  const r22=n=>{while(n>22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n};
+  const A=r22(intake.d),B=r22(intake.m),C=r22(String(intake.y).split('').reduce((s,c)=>s+ +c,0)),D=r22(A+B+C),E=r22(A+B+C+D);
+  const D1=r22(D+E),D2=r22(D+D1);
+  [D2,D1,D].forEach(n=>{const s=document.createElement('span');s.textContent=n;$('tiles').appendChild(s)});
+  $('tiles').setAttribute('aria-label',`Your tail: ${D2}, ${D1} and ${D}, with ${D} furthest down`);
+  $('tail').classList.remove('hide');
+}
+}
+</script>
+</body>
+</html>

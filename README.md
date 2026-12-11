@@ -1,0 +1,30 @@
+# Read My Destiny with Vera: sales page
+
+This repository holds the whole sales page: a static site with no server and no database.
+
+- `index.html`: the sales page. The visitor enters a birth date, then Vera's video reading plays: PART-1, then the karmic-tail clip, the life-area clip and PART-2.
+- `thanks.html`: the page buyers return to after paying on ClickBank.
+- `v/`: the videos, in a wide (1280x720) and a tall (720x1280) version. Phones get the tall one.
+- `c/`: the subtitles. `p/`: the posters. `manifest.json`: the length of each video part.
+
+## Connecting ClickBank (do this before selling)
+
+Open `index.html` and find `const CONFIG` near the bottom. Fill in:
+
+| Field | What to enter |
+|---|---|
+| `clickbankVendor` | your ClickBank account nickname |
+| `clickbankItem` | the product's item number (default `1`) |
+| `price` | the price shown on the page |
+| `guarantee` | the money-back guarantee text (leave it empty to hide it) |
+| `leadUrl` | optional: the URL of an email form (Mailchimp, ConvertKit…). The email field appears only when this is set |
+
+In ClickBank, set the product's **Thank You Page** to the `thanks.html` address of this site.
+
+Until `clickbankVendor` is filled in, the order button shows a "not connected yet" notice instead of taking payment.
+
+## Viewing and hosting
+
+- Online: Settings → Pages → Deploy from branch `main`, folder `/ (root)`. The site then lives at `https://<user>.github.io/<repo>/`.
+- On a computer: download the ZIP and run a local web server in the folder, for example `python -m http.server`, then open `http://localhost:8000`. Opening `index.html` by double-click won't load the videos.
+- Any static host works: Netlify, Cloudflare Pages, Vercel, or your own hosting.
