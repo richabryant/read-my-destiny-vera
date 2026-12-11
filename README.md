@@ -17,6 +17,7 @@ Open `index.html` and find `const CONFIG` near the bottom. Fill in:
 | `clickbankItem` | the product's item number (default `1`) |
 | `price` | the price shown on the page |
 | `guarantee` | the money-back guarantee text (leave it empty to hide it) |
+| `reviewBar` | `true` shows a seek bar with the minute under the video, for checking the videos. **Set it to `false` before selling** |
 | `leadUrl` | optional: the URL of an email form (Mailchimp, ConvertKit…). The email field appears only when this is set |
 
 In ClickBank, set the product's **Thank You Page** to the `thanks.html` address of this site.
