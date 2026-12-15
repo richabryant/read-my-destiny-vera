@@ -207,7 +207,7 @@ footer{max-width:760px;margin:40px auto 0;padding:0 20px 30px;color:var(--soft);
   <div class="htext">
     <h1>Unlock your <span class="g">destiny matrix</span></h1>
     <p class="lede">Discover your karmic tail, your money line and your love line, drawn from your birth date through the 22 Arcana of the destiny matrix.</p>
-    <div class="vera"><img src="vera.jpg" alt="Vera"><div><b>Vera reads it with you</b><span>A 20-minute video reading, drawn live from your numbers</span></div></div>
+    <div class="vera"><img src="vera.jpg" alt="Vera"><div><b>Vera reads it with you</b><span>An 18-minute video reading, drawn live from your numbers</span></div></div>
   </div>
   <form class="card" id="f" novalidate>
     <h2>Enter your birth details</h2>
@@ -498,8 +498,8 @@ const glow=(sel,on)=>$('svg').querySelectorAll(sel).forEach(g=>{const h=g.queryS
 
 /* ---- what appears on her screen, and when (seconds into each piece) ---- */
 const PI={'P1':0,'T':1,'AR':2,'P2':3};
-const TL=[['P1',20.82,'drawn',1],['P1',23.62,'tail',1],['P1',116.32,'age',1],['P1',122.72,'ageText',1],['P1',143.72,'problem',1],['P1',154.42,'middle',1],['P1',228.72,'read',1],['P1',245.42,'read',0],['P1',245.42,'clock',1],['P1',274.82,'ring',1],['P1',353.06,'line',1],['P1',517.76,'last',1],
- ['P2',22.4,'close',1],['P2',120.7,'line',1],['P2',138.7,'offer',1],['P2',349.04,'touch',1],['P2',367.04,'touch',0],['P2',418.74,'love',1],['P2',433.64,'more',1],['P2',449.14,'clock',1],['P2',459.94,'more',0],['P2',459.94,'plus10',1]];
+const TL=[['P1',20.78,'drawn',1],['P1',23.12,'tail',1],['P1',101.38,'age',1],['P1',106.94,'ageText',1],['P1',127.06,'problem',1],['P1',136.9,'middle',1],['P1',207.32,'read',1],['P1',221.74,'read',0],['P1',221.74,'clock',1],['P1',249.42,'ring',1],['P1',322.92,'line',1],['P1',469.96,'last',1],
+ ['P2',22.98,'close',1],['P2',113.62,'line',1],['P2',131.56,'offer',1],['P2',327.29,'touch',1],['P2',344.09,'touch',0],['P2',391.47,'love',1],['P2',403.59,'more',1],['P2',416.63,'clock',1],['P2',427.01,'more',0],['P2',427.01,'plus10',1]];
 let S={},shown={};
 function stateAt(pi,t){const st={};for(const [p,tt,k,v] of TL){const i=PI[p];if(i<pi||(i===pi&&t>=tt))st[k]=v}return st}
 function apply(st){
