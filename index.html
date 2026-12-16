@@ -392,7 +392,7 @@ const CONFIG={
   price:'$47',              // shown on the offer, e.g. '$39'. Leave empty to hide.
   guarantee:'',            // your refund promise, shown under the price. Leave empty to hide.
   reviewBar:true,          // review only: a seek bar with the minute under the video, so the owner can check every part. Set to false before selling.
-  videoBase:'n7/',         // the folder with this release's videos, captions and lists (a new folder for every new cut)
+  videoBase:'n8/',         // the folder with this release's videos, captions and lists (a new folder for every new cut)
 };
 /* =================================== */
 
@@ -498,8 +498,8 @@ const glow=(sel,on)=>$('svg').querySelectorAll(sel).forEach(g=>{const h=g.queryS
 
 /* ---- what appears on her screen, and when (seconds into each piece) ---- */
 const PI={'P1':0,'T':1,'AR':2,'P2':3};
-const TL=[['P1',20.78,'drawn',1],['P1',23.12,'tail',1],['P1',101.38,'age',1],['P1',106.94,'ageText',1],['P1',127.06,'problem',1],['P1',136.9,'middle',1],['P1',206.4,'read',1],['P1',220.82,'read',0],['P1',220.82,'clock',1],['P1',248.5,'ring',1],['P1',322,'line',1],['P1',469.04,'last',1],
- ['P2',22.58,'close',1],['P2',113.22,'line',1],['P2',131.16,'offer',1],['P2',325.97,'touch',1],['P2',342.77,'touch',0],['P2',390.15,'love',1],['P2',402.27,'more',1],['P2',415.31,'clock',1],['P2',425.69,'more',0],['P2',425.69,'plus10',1]];
+const TL=[['P1',20.78,'drawn',1],['P1',23.12,'tail',1],['P1',101.38,'age',1],['P1',106.94,'ageText',1],['P1',127.06,'problem',1],['P1',136.9,'middle',1],['P1',205.96,'read',1],['P1',220.38,'read',0],['P1',220.38,'clock',1],['P1',248.06,'ring',1],['P1',321.56,'line',1],['P1',468.6,'last',1],
+ ['P2',22.38,'close',1],['P2',113.02,'line',1],['P2',130.96,'offer',1],['P2',325.33,'touch',1],['P2',342.13,'touch',0],['P2',389.51,'love',1],['P2',401.63,'more',1],['P2',414.67,'clock',1],['P2',425.05,'more',0],['P2',425.05,'plus10',1]];
 let S={},shown={};
 function stateAt(pi,t){const st={};for(const [p,tt,k,v] of TL){const i=PI[p];if(i<pi||(i===pi&&t>=tt))st[k]=v}return st}
 function apply(st){
