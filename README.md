@@ -4,8 +4,8 @@ This repository holds the whole sales page: a static site with no server and no 
 
 - `index.html`: the sales page. The visitor enters a birth date, then Vera's video reading plays: PART-1, then the karmic-tail clip, the life-area clip and PART-2.
 - `thanks.html`: the page buyers return to after paying on ClickBank.
-- `v/`: the videos, in a wide (1280x720) and a tall (720x1280) version. Phones get the tall one.
-- `c/`: the subtitles. `p/`: the posters. `manifest.json`: the length of each video part.
+- `n7/`: the current cut of the videos. `n7/v/`: the videos, wide (1280x720) and tall (720x1280); phones get the tall one. `n7/c/`: the subtitles. `n7/manifest.json` and `n7/v/index-*.json`: lengths and the index the player uses to join the parts without a break.
+- `p/`: the posters.
 
 ## Connecting ClickBank (do this before selling)
 

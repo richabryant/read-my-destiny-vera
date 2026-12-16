@@ -392,7 +392,7 @@ const CONFIG={
   price:'$47',              // shown on the offer, e.g. '$39'. Leave empty to hide.
   guarantee:'',            // your refund promise, shown under the price. Leave empty to hide.
   reviewBar:true,          // review only: a seek bar with the minute under the video, so the owner can check every part. Set to false before selling.
-  videoBase:'',            // where the v/ chunks live; '' means next to this page
+  videoBase:'n7/',         // the folder with this release's videos, captions and lists (a new folder for every new cut)
 };
 /* =================================== */
 
@@ -498,8 +498,8 @@ const glow=(sel,on)=>$('svg').querySelectorAll(sel).forEach(g=>{const h=g.queryS
 
 /* ---- what appears on her screen, and when (seconds into each piece) ---- */
 const PI={'P1':0,'T':1,'AR':2,'P2':3};
-const TL=[['P1',20.78,'drawn',1],['P1',23.12,'tail',1],['P1',101.38,'age',1],['P1',106.94,'ageText',1],['P1',127.06,'problem',1],['P1',136.9,'middle',1],['P1',207.32,'read',1],['P1',221.74,'read',0],['P1',221.74,'clock',1],['P1',249.42,'ring',1],['P1',322.92,'line',1],['P1',469.96,'last',1],
- ['P2',22.98,'close',1],['P2',113.62,'line',1],['P2',131.56,'offer',1],['P2',327.29,'touch',1],['P2',344.09,'touch',0],['P2',391.47,'love',1],['P2',403.59,'more',1],['P2',416.63,'clock',1],['P2',427.01,'more',0],['P2',427.01,'plus10',1]];
+const TL=[['P1',20.78,'drawn',1],['P1',23.12,'tail',1],['P1',101.38,'age',1],['P1',106.94,'ageText',1],['P1',127.06,'problem',1],['P1',136.9,'middle',1],['P1',206.4,'read',1],['P1',220.82,'read',0],['P1',220.82,'clock',1],['P1',248.5,'ring',1],['P1',322,'line',1],['P1',469.04,'last',1],
+ ['P2',22.58,'close',1],['P2',113.22,'line',1],['P2',131.16,'offer',1],['P2',325.97,'touch',1],['P2',342.77,'touch',0],['P2',390.15,'love',1],['P2',402.27,'more',1],['P2',415.31,'clock',1],['P2',425.69,'more',0],['P2',425.69,'plus10',1]];
 let S={},shown={};
 function stateAt(pi,t){const st={};for(const [p,tt,k,v] of TL){const i=PI[p];if(i<pi||(i===pi&&t>=tt))st[k]=v}return st}
 function apply(st){
@@ -575,9 +575,66 @@ async function startCall(){
   fmt=phone&&M['PART-1'].tall?'tall':'wide';$('frame').classList.toggle('tall',fmt==='tall');
   seq=[];let g=0;for(const [key,n] of pieces){let st=0;M[n][fmt].forEach((d,i)=>{seq.push({key,n,i,st,g,d});st+=d;g+=d})}TOT=g;setupSeek(pieces);
   await Promise.all(pieces.map(([,n])=>loadCues(n)));
-  load(0,false);begin();
+  if(!await openStream())load(0,false);begin();
 }
 const url=x=>`${CONFIG.videoBase||''}v/${x.n}-${fmt}-${x.i}.mp4`;
+/* ---- one unbroken stream ----
+   The pieces are fed into ONE player back to back (Media Source), so there is no file change to wait for at any join.
+   index-wide/tall.json lists every ~2 s fragment of every file: [time, byte offset, size, starts with a key frame].
+   Where the browser cannot do this, the two-player method below takes over by itself. */
+const MS=window.ManagedMediaSource||window.MediaSource;
+let mse=null;
+const nap=t=>new Promise(r=>setTimeout(r,t));
+const lt=()=>mse?vid.currentTime-seq[k].g:vid.currentTime;      // seconds into the current file
+async function openStream(){
+  try{
+    if(!MS||new URLSearchParams(location.search).has('files'))return false;
+    const res=await fetch(`${CONFIG.videoBase||''}v/index-${fmt}.json`);if(!res.ok)return false;
+    const ix=await res.json(),F=[];let c='';
+    for(let j=0;j<seq.length;j++){const x=seq[j],f=ix[`${x.n}-${fmt}-${x.i}`];if(!f)return false;c=c||f.c;if(f.c!==c)return false;
+      x.v0=f.v0;x.init=f.i;f.f.forEach(([t,o,n,key])=>F.push({j,t:x.g+t,o,n,key}))}
+    const mime=`video/mp4; codecs="${c},mp4a.40.2"`;if(!MS.isTypeSupported(mime))return false;
+    const ms=new MS(),v=V[0];v.disableRemotePlayback=true;
+    const open=new Promise(r=>ms.addEventListener('sourceopen',()=>r(true),{once:true}));
+    v.src=URL.createObjectURL(ms);
+    if(!await Promise.race([open,nap(5000).then(()=>false)])){v.removeAttribute('src');v.load();return false}
+    const sb=ms.addSourceBuffer(mime);ms.duration=TOT;
+    vid=v;k=0;mse={ms,sb,F,p:0,gen:0,j:-1,inits:{}};
+    v.addEventListener('error',()=>leaveStream());
+    pump(0);return true;
+  }catch(e){mse=null;return false}
+}
+const idle=async()=>{while(mse&&mse.sb.updating)await nap(8)};
+async function put(buf,g){for(;;){await idle();if(!mse||mse.gen!==g)return false;
+  try{mse.sb.appendBuffer(buf);await idle();return true}catch(e){if(e.name!=='QuotaExceededError')throw e;await trim(8);await nap(700)}}}
+async function bytes(x,a,b,g){for(let n=0;;n++){if(!mse||mse.gen!==g)return null;if(mse.whole&&mse.whole.u===url(x))return mse.whole.d.slice(a,b+1);   // a host without byte ranges sends the whole file: keep it
+  
+  try{const q=await fetch(url(x),{headers:{Range:`bytes=${a}-${b}`}});if(!q.ok)throw 0;const d=await q.arrayBuffer();if(q.status===206)return d;mse&&(mse.whole={u:url(x),d});return d.slice(a,b+1)}catch(e){await nap(Math.min(4000,300*2**n))}}}
+function ahead(){const b=vid.buffered,t=vid.currentTime;for(let i=0;i<b.length;i++)if(t>=b.start(i)-.15&&t<b.end(i))return b.end(i)-t;return -1}
+async function trim(keep){await idle();if(!mse)return;const t=vid.currentTime-keep;let c=0;for(const f of mse.F){if(f.t>t)break;if(f.key)c=f.t}
+  const b=vid.buffered;if(c>0&&b.length&&b.start(0)<c-1&&mse.ms.readyState==='open'){mse.sb.remove(0,c);await idle()}}
+async function pump(g){
+  try{for(;;){
+    if(!mse||mse.gen!==g)return;const {F}=mse,a=ahead();
+    if(a<0&&mse.p>0&&mse.p<=F.length&&(mse.p===F.length||F[mse.p].t>vid.currentTime+3)){jump(vid.currentTime);return}  // the browser dropped what we need
+    if(mse.p>=F.length){if(mse.ms.readyState==='open'){await idle();if(mse&&mse.gen===g&&mse.ms.readyState==='open')mse.ms.endOfStream()}await nap(1000);continue}
+    if(a>75){await trim(25);await nap(700);continue}
+    let q=mse.p;const f0=F[q],lim=a<6?3e5:12e5;let n=0;
+    while(q<F.length&&F[q].j===f0.j&&(n===0||n+F[q].n<=lim)){n+=F[q].n;q++}
+    const x=seq[f0.j],need=mse.j!==f0.j,merge=need&&f0.o===x.init;
+    let d=await bytes(x,merge?0:f0.o,f0.o+n-1,g);if(!d)return;
+    if(need){if(!merge){const h=mse.inits[f0.j]||(mse.inits[f0.j]=await bytes(x,0,x.init-1,g));if(!h||!await put(h,g))return}
+      await idle();if(!mse||mse.gen!==g)return;mse.sb.timestampOffset=x.g-x.v0;mse.j=f0.j}
+    if(!await put(d,g))return;mse.p=q;
+  }}catch(e){if(mse&&mse.gen===g)leaveStream()}
+}
+async function jump(t){if(!mse)return;const b=vid.buffered;
+  for(let i=0;i<b.length;i++)if(t>=b.start(i)&&t<b.end(i)-.5){vid.currentTime=t;return}
+  const g=++mse.gen;try{if(mse.ms.readyState==='open')mse.sb.abort();await idle();if(!mse||mse.gen!==g)return;mse.sb.remove(0,Infinity);await idle()}catch(e){leaveStream();return}
+  if(!mse||mse.gen!==g)return;let p=0;mse.F.forEach((f,i)=>{if(f.key&&f.t<=t)p=i});mse.p=p;mse.j=-1;vid.currentTime=t;pump(g)}
+function leaveStream(){if(!mse)return;const t=vid.currentTime,play=started&&!vid.paused;mse=null;
+  let j=seq.findIndex(y=>t>=y.g&&t<y.g+y.d);if(j<0)j=0;const off=t-seq[j].g;k=j;vid.dataset.i=j;vid.src=url(seq[j]);
+  vid.addEventListener('loadedmetadata',()=>{vid.currentTime=off;if(play)vid.play().catch(()=>{})},{once:true});prep(j+1)}
 /* Two players take turns: while one plays, the other has the next chunk loaded and waiting,
    so the change is instant, like a live call. Every change, between chunks and between pieces, is a straight cut with nothing added. */
 function prep(i){const o=other(),x=seq[i];if(!x)return;if(o.dataset.i!==String(i)){o.dataset.i=i;o.src=url(x);o.load()}}
@@ -585,7 +642,7 @@ function load(i,play){k=i;vid.dataset.i=i;vid.src=url(seq[k]);if(play)vid.play()
 /* Start the next file a moment before this one runs out: waiting for 'ended' froze picture and sound for about 0.1 s.
    Every file ends in silence, so nothing is cut off; the old picture stays up until the new one has a frame to show. */
 const EARLY=.2;
-function watchEnd(v){if(v===vid&&k<seq.length-1&&!v.paused&&!frozen&&v.duration&&v.duration-v.currentTime<EARLY)next()}
+function watchEnd(v){if(!mse&&v===vid&&k<seq.length-1&&!v.paused&&!frozen&&v.duration&&v.duration-v.currentTime<EARLY)next()}
 V.forEach(v=>{if(v.requestVideoFrameCallback){const f=()=>{watchEnd(v);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}});
 function next(){
   const old=vid,nw=other();k++;
@@ -598,8 +655,8 @@ function next(){
   setTimeout(()=>{if(old===vid)return;show();old.pause();old.style.transition='none';old.classList.add('off');old.removeAttribute('poster');prep(k+1)},260);
 }
 V.forEach(v=>{
-v.addEventListener('ended',e=>{if(e.target!==vid)return;if(k<seq.length-1)next();else{$('end').classList.remove('hide');$('bar').classList.remove('hide')}});
-v.addEventListener('timeupdate',e=>{if(e.target!==vid)return;const x=seq[k];if(!x||frozen)return;const t=x.st+vid.currentTime;apply(stateAt(PI[x.key],t));
+v.addEventListener('ended',e=>{if(e.target!==vid)return;if(!mse&&k<seq.length-1)next();else{$('end').classList.remove('hide');$('bar').classList.remove('hide')}});
+v.addEventListener('timeupdate',e=>{if(e.target!==vid||!seq.length||frozen)return;if(mse){const j=seq.findIndex(y=>vid.currentTime>=y.g&&vid.currentTime<y.g+y.d);if(j>=0)k=j}const x=seq[k];if(!x)return;const t=x.st+lt();apply(stateAt(PI[x.key],t));
   showPos();
   const c=capOn&&(cues[x.n]||[]).find(c=>t>=c[0]&&t<c[1]);$('cap').textContent=c?c[2]:''});
 v.addEventListener('pause',e=>{if(e.target!==vid)return;if(!vid.ended&&started)veil('Paused. Tap to continue.');$('pp').textContent='▶';$('pp').setAttribute('aria-label','Play')});
@@ -617,19 +674,19 @@ async function loadCues(n){try{const t=(await (await fetch((CONFIG.videoBase||''
 /* ---- review seek bar (CONFIG.reviewBar or ?review): jump anywhere and read the minute ---- */
 const mmss=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const REVIEW=CONFIG.reviewBar||new URLSearchParams(location.search).has('review');
-function showPos(g){if(!REVIEW||!seq.length)return;const x=seq[k];if(g==null)g=x.g+vid.currentTime;
+function showPos(g){if(!REVIEW||!seq.length)return;const x=seq[k];if(g==null)g=x.g+lt();
   const y=seq.find(y=>g>=y.g&&g<y.g+y.d)||seq[seq.length-1],pt=y.st+(g-y.g);
   $('seekp').textContent=y.n+' '+mmss(pt);$('seekg').textContent=mmss(g)+' / '+mmss(TOT);if(!dragging)$('seekr').value=g}
 function seekTo(g){g=Math.min(Math.max(0,g),TOT-0.3);let j=seq.findIndex(y=>g>=y.g&&g<y.g+y.d);if(j<0)j=seq.length-1;
   const off=g-seq[j].g,play=started&&!vid.paused;
-  if(j===k){vid.currentTime=off}else{vid.pause();k=j;vid.dataset.i=j;vid.src=url(seq[j]);
+  if(mse){k=j;jump(g)}else if(j===k){vid.currentTime=off}else{vid.pause();k=j;vid.dataset.i=j;vid.src=url(seq[j]);
     vid.addEventListener('loadedmetadata',()=>{vid.currentTime=off;if(play)vid.play().catch(()=>{})},{once:true});prep(j+1)}
   for(const key in shown)drop(key);delete S.touch;delete S.read;apply(stateAt(PI[seq[j].key],seq[j].st+off));showPos(g)}
 function setupSeek(pieces){if(!REVIEW)return;const r=$('seekr');r.max=TOT;$('seek').classList.remove('hide');
   r.oninput=()=>{dragging=true;showPos(+r.value)};r.onchange=()=>{dragging=false;seekTo(+r.value)};
   $('seekj').innerHTML=pieces.map(([,n])=>`<button type="button" data-n="${n}">${n}</button>`).join('');
   $('seekj').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=seq.find(y=>y.n===b.dataset.n);if(y)seekTo(y.g)};showPos(0)}
-if(location.hash==='#preview')window.veraSeam={next:()=>next(),state:()=>({k,n:seq.length,active:vid.id,src:vid.src.split('/').pop(),t:+vid.currentTime.toFixed(2),paused:vid.paused,other:other().src.split('/').pop(),otherReady:other().readyState,cls:V.map(v=>v.id+':'+v.className+':'+getComputedStyle(v).opacity)})};
+if(location.hash==='#preview')window.veraSeam={next:()=>next(),state:()=>({k,stream:!!mse,ahead:mse?+ahead().toFixed(1):null,g:+(seq[k].g+lt()).toFixed(2),n:seq.length,active:vid.id,src:vid.src.split('/').pop(),t:+vid.currentTime.toFixed(2),paused:vid.paused,other:other().src.split('/').pop(),otherReady:other().readyState,cls:V.map(v=>v.id+':'+v.className+':'+getComputedStyle(v).opacity)})};
 if(location.hash==='#preview')window.veraPreview=(pi,t)=>{frozen=true;vid.pause();$('veil').classList.add('hide');apply(stateAt(pi,t))};
 /* ---- her yes ---- */
 if(CONFIG.price){$('price').textContent=CONFIG.price;$('price').classList.remove('hide');document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=CONFIG.price;e.classList.remove('hide')})}
